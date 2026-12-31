@@ -72,15 +72,15 @@ const $=i=>document.getElementById(i),oku=()=>{try{return localStorage.getItem(A
 let bellek=null,kip='sifre',kod='';
 const YAZI={sifre:'Şifre yanlış. Şifreniz yoksa bu uygulamayı görme yetkiniz yok. Erişim için Tuluyhan Çalışkan ile iletişime geçin.',eposta:'E-posta ya da şifre yanlış.',
  yetki:'Bu uygulamayı görme yetkiniz yok. Erişim için Tuluyhan Çalışkan ile iletişime geçin.',kilit:'Çok fazla yanlış deneme yapıldı. 15 dakika sonra yeniden deneyin.',
- davet:'Bu bağlantı kullanılmış ya da süresi dolmuş. Tuluyhan Çalışkan’dan yeni bağlantı isteyin.',kisa:'Şifre en az 10 karakter olmalı.',hazirlik:'Uygulama henüz yüklenmedi. Biraz sonra yeniden deneyin.',ag:'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'};
+ davet:'Bu bağlantı kullanılmış ya da süresi dolmuş. Tuluyhan Çalışkan’dan yeni bağlantı isteyin.',kisa:'Şifre en az 10 karakter olmalı.',hazirlik:'Uygulama henüz yüklenmedi. Biraz sonra yeniden deneyin.',eski:'Bu telefon ya da tarayıcı eski kalmış, model açılamıyor. iPhone’da Ayarlar > Genel > Yazılım Güncelleme’den en az iOS 16.4 yükleyin; Android’de Chrome’u güncelleyin.',ag:'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'};
 function de(t,h){$('m').textContent=t||'';$('m').className=h?'h':''}
 async function cagir(yol,veri){let r;try{r=await fetch(API+yol,{method:'POST',headers:{'content-type':'application/json','x-oturum':oku()||''},body:JSON.stringify(veri||{}),credentials:'omit',cache:'no-store'})}catch(e){throw{tip:'ag'}}
  if(!r.ok){let t='ag';try{t=(await r.json()).hata}catch(e){}throw{tip:t,kod:r.status}}return r}
 // arka plan: yalnız giriş formu açılınca yüklenir, olmazsa düz zemin kalır
 let sahne=null,sahneI=null;
 const betik=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
-function sahneAc(){if(sahneI)return;sahneI=(async()=>{try{if(navigator.connection&&navigator.connection.saveData)return;await betik('three.min.js');await betik('sahne.js?v=82342b4e');const s=await window.VeraSahne($('sah'),document.querySelector('main'));if(sahneI==='kapali'){s.kapat();return}
- sahne=s;$('sah').classList.add('v');document.body.classList.add('cam')}catch(e){}})()}
+function sahneAc(){if(sahneI)return;sahneI=(async()=>{try{if(navigator.connection&&navigator.connection.saveData)return;await betik('three.min.js');await betik('sahne.js?v=73817a0b');const s=await window.VeraSahne($('sah'),document.querySelector('main'));if(sahneI==='kapali'){s.kapat();return}
+ sahne=s;if($('b').disabled)s.bekle(1);$('sah').classList.add('v');document.body.classList.add('cam')}catch(e){}})()}
 function sahneKapat(){sahneI='kapali';if(sahne){try{sahne.kapat()}catch(e){}sahne=null}}
 function goster(k){sahneAc();kip=k;const ku=k==='kur';$('f').hidden=false;$('ea').hidden=k!=='eposta';$('ta').hidden=!ku;$('d').hidden=ku;$('k').hidden=!ku;
  $('d').textContent=k==='eposta'?'Yalnız şifre ile giriş':'E-posta ile giriş';$('b').textContent=ku?'Şifreyi kaydet':'Giriş';$('sl').textContent=ku?'Yeni şifre (en az 10 karakter)':'Şifre';$('s').autocomplete=ku?'new-password':'current-password';$('c').hidden=true;
@@ -92,7 +92,7 @@ async function indir(s){
  const b=new Blob(p);try{for(const q of await kasa.keys())await kasa.delete(q);await kasa.put(ad,new Response(b))}catch(e){}return b}
 async function ac(){
  $('f').hidden=true;de('Yükleniyor…');
- try{const b=await(await cagir('ben')).json();if(!b.surum)throw{tip:'hazirlik'};
+ try{if(!window.DecompressionStream||!window.WebGLRenderingContext)throw{tip:'eski'};const b=await(await cagir('ben')).json();if(!b.surum)throw{tip:'hazirlik'};
   window.__veri=await(await cagir('veri')).json();
   const t=await new Response((await indir(b.surum)).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   sahneKapat();document.open();document.write(t);document.close()
@@ -104,10 +104,10 @@ $('f').onsubmit=async ev=>{ev.preventDefault();const s=$('s').value;de('');
  if(kip==='eposta'&&!$('e').value.trim()){$('e').focus();return de('E-posta yazın.',true)}
  if(!s){$('s').focus();return de('Şifre yazın.',true)}
  if(kip==='kur'){if(s.length<10)return de(YAZI.kisa,true);if(s!==$('t').value){$('t').focus();return de('İki şifre aynı değil.',true)}}
- $('b').disabled=true;
+ $('b').disabled=true;if(sahne)sahne.bekle(1); // yavaş cihazda giriş beklemesin: arkadaki kule durur
  try{const r=await(await cagir(kip==='kur'?'davet-kur':'giris',kip==='kur'?{kod,sifre:s}:kip==='eposta'?{eposta:$('e').value,sifre:s}:{sifre:s})).json();
   yaz(r.oturum);$('s').value=$('t').value='';if(kip==='kur')history.replaceState(null,'',location.pathname);await ac()
- }catch(e){de(YAZI[e&&e.tip]||YAZI.ag,true)}finally{const b=$('b');if(b)b.disabled=false}};
+ }catch(e){de(YAZI[e&&e.tip]||YAZI.ag,true)}finally{const b=$('b');if(b){b.disabled=false;if(sahne&&!$('f').hidden)sahne.bekle(0)}}};
 (async()=>{const h=/^#kur=([\w-]{43})$/.exec(location.hash);
  if(h){kod=h[1];try{const d=await(await cagir('davet-bak',{kod})).json();$('k').textContent=d.eposta+' hesabı için şifrenizi belirleyin.';$('e').value=d.eposta;return goster('kur')}
   catch(e){history.replaceState(null,'',location.pathname);de(YAZI[e&&e.tip]||YAZI.ag,true);return goster('eposta')}}

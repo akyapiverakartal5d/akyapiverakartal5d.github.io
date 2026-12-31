@@ -256,6 +256,6 @@ async function kur(tuval,kart){
  kare(Q.s||0);kare(Q.s||0);
  const yb=()=>{boy();if(!raf){kare(acik);kare(acik)}};addEventListener('resize',yb);const go=new ResizeObserver(()=>{if(!raf&&!bitti)kare(acik)});go.observe(kart);
  if(!AZ&&!Q.dur)raf=requestAnimationFrame(dongu);
- return{kapat(){bitti=true;cancelAnimationFrame(raf);removeEventListener('resize',yb);go.disconnect();sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});rt.dispose();R.dispose();R.forceContextLoss()},R}}
+ return{bekle(d){if(bitti||AZ||Q.dur)return;cancelAnimationFrame(raf);tk=0;if(!d)raf=requestAnimationFrame(dongu)},kapat(){bitti=true;cancelAnimationFrame(raf);removeEventListener('resize',yb);go.disconnect();sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});rt.dispose();R.dispose();R.forceContextLoss()},R}}
 window.VeraSahne=kur;
 })();
