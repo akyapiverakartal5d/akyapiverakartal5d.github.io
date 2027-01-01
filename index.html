@@ -39,7 +39,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 p.k{margin:0 0 18px;font-size:14px;color:#dfe6eb;overflow-wrap:anywhere}
 .y{margin:20px 0 0!important;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:12.5px!important;line-height:1.5;color:#c9d3da!important;text-wrap:pretty}
 .t{position:fixed;right:18px;bottom:12px;margin:0;font-size:12px;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.75),0 1px 2px rgba(0,0,0,.7)}
-@media(max-width:759px){.yer{align-content:end;justify-items:center;padding:42vh 14px max(14px,env(safe-area-inset-bottom))}main{max-width:430px;padding:22px 20px 18px}
+/* telefon: sayfa kaymaz; kutu görünen alana (klavyenin üstüne) sabitlenir */
+@media(max-width:759px),(max-height:500px) and (pointer:coarse){html,body{overflow:hidden;overscroll-behavior:none}.yer{position:fixed;left:0;right:0;top:var(--ut,0px);height:var(--gh,100dvh);min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding-block:14px max(14px,env(safe-area-inset-bottom))}main{flex:none;margin-top:auto}.t{display:none}
+body.kb main{background:#18212a;padding-block:16px;transition:none}body.kb .mk,body.kb .y,body.kb .d{display:none}body.kb .yer{padding-block:10px}body.kb .b{margin-top:0}}
+@media(max-width:759px){.yer{align-items:center;padding-inline:14px}main{max-width:430px;padding:22px 20px 18px}
 .mk{margin-bottom:18px}.mk img{height:32px}.mk h1{font-size:19px;line-height:32px}.a{margin-bottom:12px}.d{margin-top:6px}.y{margin-top:10px!important;padding-top:12px}.t{display:none}}
 @media(min-width:760px) and (max-height:640px){.yer{padding-block:16px}main{padding-block:22px 18px}.mk{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){#sah,main,input,.b{transition:none}}
@@ -79,9 +82,16 @@ async function cagir(yol,veri){let r;try{r=await fetch(API+yol,{method:'POST',he
 // arka plan: yalnız giriş formu açılınca yüklenir, olmazsa düz zemin kalır
 let sahne=null,sahneI=null;
 const betik=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
-function sahneAc(){if(sahneI)return;sahneI=(async()=>{try{if(navigator.connection&&navigator.connection.saveData)return;await betik('three.min.js');await betik('sahne.js?v=73817a0b');const s=await window.VeraSahne($('sah'),document.querySelector('main'));if(sahneI==='kapali'){s.kapat();return}
+function sahneAc(){if(sahneI)return;sahneI=(async()=>{try{if(navigator.connection&&navigator.connection.saveData)return;await betik('three.min.js');await betik('sahne.js?v=4de41dcf');const s=await window.VeraSahne($('sah'),document.querySelector('main'));if(sahneI==='kapali'){s.kapat();return}
  sahne=s;if($('b').disabled)s.bekle(1);$('sah').classList.add('v');document.body.classList.add('cam')}catch(e){}})()}
 function sahneKapat(){sahneI='kapali';if(sahne){try{sahne.kapat()}catch(e){}sahne=null}}
+// telefon klavyesi: kutu klavyenin üstünde durur, o sırada arkadaki kule dondurulur
+{const vv=window.visualViewport,K=document.documentElement,tel=matchMedia('(max-width:759px),(max-height:500px) and (pointer:coarse)'),yer=document.querySelector('.yer');let kb=false;
+ const ol=()=>{if(!document.body.contains(yer))return;const a=document.activeElement,y=tel.matches&&a&&a.tagName==='INPUT'&&K.clientHeight-vv.height>110;
+  if(tel.matches&&(y||kb)){K.style.setProperty('--gh',vv.height+'px');K.style.setProperty('--ut',vv.offsetTop+'px')}
+  if(y!==kb){kb=y;document.body.classList.toggle('kb',kb);if(!kb){K.style.removeProperty('--gh');K.style.removeProperty('--ut');scrollTo(0,0);yer.scrollTop=0}if(sahne&&!$('b').disabled)sahne.bekle(kb)}
+  if(kb){const r=a.getBoundingClientRect(),q=yer.getBoundingClientRect();if(r.bottom>q.bottom-10)yer.scrollTop+=r.bottom-q.bottom+10;else if(r.top<q.top+30)yer.scrollTop-=q.top+30-r.top}};
+ if(vv){vv.addEventListener('resize',ol);vv.addEventListener('scroll',ol);document.addEventListener('focusin',ol);document.addEventListener('focusout',()=>setTimeout(ol,120))}}
 function goster(k){sahneAc();kip=k;const ku=k==='kur';$('f').hidden=false;$('ea').hidden=k!=='eposta';$('ta').hidden=!ku;$('d').hidden=ku;$('k').hidden=!ku;
  $('d').textContent=k==='eposta'?'Yalnız şifre ile giriş':'E-posta ile giriş';$('b').textContent=ku?'Şifreyi kaydet':'Giriş';$('sl').textContent=ku?'Yeni şifre (en az 10 karakter)':'Şifre';$('s').autocomplete=ku?'new-password':'current-password';$('c').hidden=true;
  (k==='eposta'?$('e'):$('s')).focus()}

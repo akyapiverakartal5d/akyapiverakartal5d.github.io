@@ -254,7 +254,7 @@ async function kur(tuval,kart){
  // açılışta batan güneş kulenin sağında kalır
  {const x=finSun(H0,GUN);az0=Math.atan2(-x.dir.x,-x.dir.z)+.30}
  kare(Q.s||0);kare(Q.s||0);
- const yb=()=>{boy();if(!raf){kare(acik);kare(acik)}};addEventListener('resize',yb);const go=new ResizeObserver(()=>{if(!raf&&!bitti)kare(acik)});go.observe(kart);
+ const yb=()=>{boy();if(!raf){kare(acik);kare(acik)}};addEventListener('resize',yb);const go=new ResizeObserver(()=>{if(!bitti)kare(acik)/* kutu boyu değişince cam aynı karede yerine oturur */});go.observe(kart);
  if(!AZ&&!Q.dur)raf=requestAnimationFrame(dongu);
  return{bekle(d){if(bitti||AZ||Q.dur)return;cancelAnimationFrame(raf);tk=0;if(!d)raf=requestAnimationFrame(dongu)},kapat(){bitti=true;cancelAnimationFrame(raf);removeEventListener('resize',yb);go.disconnect();sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});rt.dispose();R.dispose();R.forceContextLoss()},R}}
 window.VeraSahne=kur;
